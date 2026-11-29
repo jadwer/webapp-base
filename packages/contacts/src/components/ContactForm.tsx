@@ -110,8 +110,10 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       website: formData.website?.trim() || undefined,
       classification: formData.classification?.trim() || undefined,
       notes: formData.notes?.trim() || undefined,
-      creditLimit: formData.creditLimit || undefined,
-      paymentTerms: formData.paymentTerms || undefined,
+      // CON-07: sin "cliente" el limite no aplica y va 0; vacio tambien es 0, sin tope.
+      creditLimit: formData.isCustomer ? (formData.creditLimit ?? 0) : 0,
+      // 0 dias = contado: es un valor valido, no se descarta.
+      paymentTerms: formData.paymentTerms ?? undefined,
       // Comerciales/fiscales: strings vacios -> undefined; nullables se dejan tal cual
       // (null viaja para limpiar; el servicio filtra undefined).
       regimenFiscal: formData.regimenFiscal?.trim() || undefined,
@@ -382,6 +384,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
               disabled={isLoading}
               placeholder="0.00"
               leftIcon="bi-currency-dollar"
+              helpText="Vacío o 0 = sin límite."
             />
           </div>
         )}

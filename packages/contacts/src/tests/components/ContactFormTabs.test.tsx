@@ -70,5 +70,18 @@ describe('ContactFormTabs por pasos', () => {
     expect(sent.additionalEmails).toEqual(['lab@lab.mx', 'inv@lab.mx'])
     expect(sent).not.toHaveProperty('phone')
     expect(sent).not.toHaveProperty('creditMonths')
+    // CON-07: sin limite capturado viaja 0 (sin tope), no se omite.
+    expect(sent.creditLimit).toBe(0)
+  })
+
+  it('un contacto que deja de ser cliente manda limite 0 aunque tenia uno', async () => {
+    // CON-07: el campo se oculta sin "cliente" y el valor viejo viajaba: el backend respondia 422.
+    const contact = { id: '7', name: 'Lab Canales', contactType: 'company', isCustomer: false, isSupplier: true, creditLimit: 5000, status: 'active' }
+    render(<ContactFormTabs contact={contact as never} onSubmit={onSubmit} onCancel={() => {}} />)
+    const save = screen.getAllByRole('button').find((b) => /Guardar|Actualizar/.test(b.textContent ?? ''))
+    expect(save).toBeTruthy()
+    fireEvent.click(save!)
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+    expect(onSubmit.mock.calls[0][0].creditLimit).toBe(0)
   })
 })

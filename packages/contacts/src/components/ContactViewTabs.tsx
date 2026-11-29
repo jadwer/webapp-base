@@ -279,10 +279,11 @@ export const ContactViewTabs: React.FC<ContactViewTabsProps> = ({
                   <div>{contact.paymentTerms === 0 ? 'Contado' : `${contact.paymentTerms} días`}</div>
                 </div>
               )}
-              {contact.creditLimit && (
+              {contact.isCustomer && (
                 <div className="col-12">
                   <strong>Límite de crédito:</strong>
-                  <div>${contact.creditLimit.toLocaleString()}</div>
+                  {/* CON-07: 0 es sin tope (CreditManagementService solo valida un limite mayor que cero). */}
+                  <div>{contact.creditLimit ? `$${contact.creditLimit.toLocaleString('es-MX', { minimumFractionDigits: 2 })}` : 'Sin límite'}</div>
                 </div>
               )}
               <div className="col-12">

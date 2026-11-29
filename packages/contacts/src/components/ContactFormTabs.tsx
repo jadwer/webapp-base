@@ -309,7 +309,9 @@ export const ContactFormTabs: React.FC<ContactFormTabsProps> = ({
       })(),
       classification: formData.classification?.trim() || undefined,
       notes: formData.notes?.trim() || undefined,
-      creditLimit: formData.creditLimit || undefined,
+      // CON-07: sin "cliente" el limite no aplica y va 0 (con el campo oculto el valor viejo daba 422);
+      // vacio tambien es 0, sin tope: `|| undefined` descartaba el 0 y un limite no se podia quitar.
+      creditLimit: formData.isCustomer ? (formData.creditLimit ?? 0) : 0,
       // 0 dias = contado: es un valor valido, no se descarta.
       paymentTerms: formData.paymentTerms ?? undefined,
       // Comerciales/fiscales: strings vacios -> undefined; nullables tal cual
@@ -957,6 +959,7 @@ export const ContactFormTabs: React.FC<ContactFormTabsProps> = ({
                       disabled={isLoading}
                       placeholder="0.00"
                       leftIcon="bi-currency-dollar"
+                      helpText="Vacío o 0 = sin límite."
                       errorText={formErrors.creditLimit}
                     />
                   </div>
