@@ -15,6 +15,8 @@ import {
   LwResultModal,
   type LwActionMenuItem,
   toast,
+  saveBlobAs,
+  getBlobErrorMessage,
   formatCurrency,
   isPastDateOnly,
   formatDateOnly,
@@ -56,6 +58,7 @@ export function QuotesListPage() {
   const [convertFor, setConvertFor] = useState<{ quote: Quote; type: 'order' | 'sale' } | null>(null)
   const [deleteFor, setDeleteFor] = useState<Quote | null>(null)
   const [busy, setBusy] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
   const { data: quotesResponse, isLoading, mutate: refetch } = useQuotes(filters, undefined, page, perPage)
   const { data: summary, isLoading: summaryLoading } = useQuoteSummary()
@@ -169,10 +172,30 @@ export function QuotesListPage() {
 
   const colSpan = branchName.multi ? 12 : 11
 
+  // Exporta TODO lo que cumple los filtros del listado, con el origen de cada cotizacion (atribucion, fase 0).
+  const exportToExcel = async () => {
+    setExporting(true)
+    try {
+      saveBlobAs(await quoteService.exportExcel(filters), `cotizaciones-${new Date().toISOString().slice(0, 10)}.xlsx`)
+    } catch (err) {
+      toast.error(await getBlobErrorMessage(err, 'No se pudo exportar el listado'))
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <div className="container-fluid py-4">
       <LwSurface>
-        <LwPageTitle title="Cotizaciones" subtitle="Administra cotizaciones, modifica precios y convierte a órdenes de venta" />
+        <LwPageTitle
+          title="Cotizaciones"
+          subtitle="Administra cotizaciones, modifica precios y convierte a órdenes de venta"
+          actions={
+            <button type="button" className="btn btn-outline-primary" onClick={exportToExcel} disabled={exporting} data-testid="quotes-export">
+              <i className="bi bi-file-earmark-excel me-1" aria-hidden="true" /> {exporting ? 'Exportando...' : 'Exportar a Excel'}
+            </button>
+          }
+        />
 
         <div className="row g-3 mb-4">
           <div className="col-6 col-lg-3">

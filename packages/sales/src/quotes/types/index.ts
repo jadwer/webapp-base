@@ -189,6 +189,8 @@ export interface CreateQuoteFromCartRequest {
   terms_and_conditions?: string
   shipping_address?: Address
   billing_address?: Address
+  /** Origen de la visita (atribucion de campañas). Solo lo manda el sitio publico; el backend lo limpia. */
+  attribution?: { first?: Record<string, string>; last?: Record<string, string>; ga_client_id?: string }
 }
 
 export interface CreateQuoteItemRequest {

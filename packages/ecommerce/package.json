@@ -18,6 +18,10 @@
       "./server": {
         "types": "./src/public-catalog/server.ts",
         "import": "./src/public-catalog/server.ts"
+      },
+      "./attribution": {
+        "types": "./src/public-catalog/attribution.ts",
+        "import": "./src/public-catalog/attribution.ts"
       }
     }
   },
@@ -37,6 +41,10 @@
     "./server": {
       "types": "./src/public-catalog/server.ts",
       "import": "./src/public-catalog/server.ts"
+    },
+    "./attribution": {
+      "types": "./src/public-catalog/attribution.ts",
+      "import": "./src/public-catalog/attribution.ts"
     }
   },
   "files": [

@@ -19,6 +19,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useLocalCart } from './useLocalCart'
 import { isPendingPriceItem } from '../utils/pendingPrice'
+import { readVisitorAttribution } from '../attribution'
 import { useAuth } from '@lwm/auth'
 import { toast } from '@lwm/ui'
 import { quoteServices as quoteServiceModule } from '@lwm/sales'
@@ -153,7 +154,8 @@ export function useLocalCartPageController({
       const apiCart = await shoppingCartService.localSync.syncLocalCartToAPI(items)
       const response = await quoteServiceModule.quotes.createFromCart({
         shopping_cart_id: parseInt(apiCart.id),
-        notes: quoteNote.trim() || undefined
+        notes: quoteNote.trim() || undefined,
+        attribution: readVisitorAttribution(),
       })
       clearCart()
       setShowQuoteModal(false)

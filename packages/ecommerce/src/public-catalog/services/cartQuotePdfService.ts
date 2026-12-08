@@ -1,5 +1,6 @@
 import { axiosClient } from '@lwm/auth'
 import type { LocalCartItem } from '../hooks/useLocalCart'
+import { readVisitorAttribution } from '../attribution'
 
 /**
  * Cotizacion INFORMATIVA del carrito publico (pedido cliente 2026-09-01: el
@@ -62,6 +63,8 @@ export const cartQuotePdfService = {
         phone: contact.phone || null,
         website: contact.website || '',
         items: items.map((item) => ({ product_id: Number(item.productId), quantity: item.quantity })),
+        // Origen de la visita (atribucion de campañas): el backend lo limpia y nunca rechaza por el
+        attribution: readVisitorAttribution() ?? null,
       },
       { responseType: 'blob' }
     )

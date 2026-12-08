@@ -589,6 +589,16 @@ export const quoteService = {
    * Download quote PDF
    * Opens a download in the browser
    */
+  /**
+   * Listado a Excel con los filtros activos y el origen de cada cotizacion
+   * (atribucion de campañas, fase 0). Exporta todo lo que cumple los filtros, no solo la pagina.
+   */
+  async exportExcel(filters?: QuoteFilters): Promise<Blob> {
+    const { 'page[size]': _size, sort: _sort, ...params } = buildQueryParams(filters)
+    const response = await axios.get(`${QUOTES_BASE_URL}/export`, { params, responseType: 'blob' })
+    return response.data as Blob
+  },
+
   async downloadPdf(id: string): Promise<void> {
     const response = await axios.get(`${QUOTES_BASE_URL}/${id}/pdf/download`, {
       responseType: 'blob'

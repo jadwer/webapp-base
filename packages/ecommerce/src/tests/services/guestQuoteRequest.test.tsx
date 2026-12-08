@@ -37,8 +37,22 @@ describe('guest quote request', () => {
     expect(axiosClient.post).toHaveBeenCalledWith('/api/v1/public/quote-requests', {
       name: 'Ana Pérez', email: 'ana@farmabiot.mx', company: 'Farmabiot', attention_to: 'Laboratorio', phone: null, website: '',
       items: [{ product_id: 7, quantity: 2 }],
+      attribution: null,
     }, { responseType: 'blob' })
     expect(folio).toBe('COT-26000120')
+  })
+
+  it('manda el origen de la visita cuando el visitante trae las cookies de atribucion', async () => {
+    vi.mocked(axiosClient.post).mockClear()
+    vi.mocked(axiosClient.post).mockResolvedValue({ data: new Blob(['%PDF']), headers: {} })
+    const touch = encodeURIComponent(JSON.stringify({ utm_source: 'google', gclid: 'abc' }))
+    const cookies = vi.spyOn(document, 'cookie', 'get').mockReturnValue(`attr_last=${touch}; _ga=GA1.1.11.22`)
+
+    await cartQuotePdfService.requestFormalQuote(contact, [{ productId: '7', quantity: 2 }])
+
+    const body = vi.mocked(axiosClient.post).mock.calls[0][1] as { attribution: unknown }
+    expect(body.attribution).toEqual({ last: { utm_source: 'google', gclid: 'abc' }, ga_client_id: '11.22' })
+    cookies.mockRestore()
   })
 
   it('lee el error del backend aunque llegue como Blob', async () => {
